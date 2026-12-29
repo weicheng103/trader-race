@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 個交易員 · 本月戰績</title>
+<style>
+:root{
+  --plane:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --gain:#257de0; --loss:#f47230; --chip:#f1f1f1;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --plane:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+         --gain:#338ced; --loss:#e76624; --chip:#262626; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);font:15px/1.5 "Segoe UI","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:26px;margin:0 0 4px;font-weight:650}
+h2{font-size:18px;margin:0 0 4px;font-weight:650}
+.lede{color:var(--ink2);margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin-bottom:20px}
+.card,.panel{background:var(--surface);border:1px solid var(--grid);border-radius:10px}
+.card{padding:14px 16px}
+.card .k{color:var(--ink2);font-size:13px}
+.card .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.25}
+.card .s{color:var(--ink2);font-size:13px}
+.panel{padding:18px 18px 14px;margin-bottom:20px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 12px}
+.bar-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--chip);color:var(--ink);font-weight:600}
+.legend{display:flex;gap:14px;color:var(--ink2);font-size:13px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:600;color:var(--ink2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--axis);white-space:nowrap}
+td{padding:5px 8px;border-bottom:1px solid var(--grid);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--chip)}
+.rk{width:34px;color:var(--ink2);text-align:right}
+.nm{font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;color:var(--ink2);background:var(--chip);border-radius:4px;padding:0 6px;margin-left:6px;font-weight:400}
+.st{display:inline-block;font-size:11.5px;border:1px solid var(--axis);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400;color:var(--ink)}
+.num{text-align:right;white-space:nowrap}
+.cell{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.cell .val{width:62px;text-align:right}
+.track{position:relative;width:150px;height:14px;flex:none}
+.track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--axis)}
+.track i{position:absolute;top:0;height:14px;display:block}
+.track i.g{left:50%;background:var(--gain);border-radius:0 4px 4px 0}
+.track i.l{right:50%;background:var(--loss);border-radius:4px 0 0 4px}
+.muted{color:var(--ink2)}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--ink2);font-size:11px}
+svg text.lab{fill:var(--ink);font-size:11.5px;font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;
+     box-shadow:0 4px 14px rgba(0,0,0,.18);display:none;z-index:5;max-width:260px}
+#tip b{font-variant-numeric:tabular-nums}
+details{color:var(--ink2);font-size:13px}
+details p{margin:6px 0}
+@media (max-width:760px){ .hide-s{display:none} .track{width:48px} .cell{gap:5px} .cell .val{width:52px} td,th{padding:5px 3px} .tag{display:none}
+  .nm{white-space:normal} .rk{width:22px} .panel{padding:16px 12px 12px} .st{margin-left:4px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>30 個交易員 · <span id="t-month"></span>戰績</h1>
+  <p class="lede"><span id="t-lede"></span> <a href="race.html" style="color:inherit">看動畫版 →</a></p>
+
+  <div class="cards" id="cards"></div>
+
+  <section class="panel">
+    <div class="bar-head">
+      <div>
+        <h2>排名</h2>
+        <p class="sub" style="margin:0">扣成本後的淨點數，大台 1 口。長條往右是賺、往左是賠。</p>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div class="legend"><span><span class="sw" style="background:var(--gain)"></span>賺</span><span><span class="sw" style="background:var(--loss)"></span>賠</span></div>
+        <div class="seg" role="group" aria-label="排序">
+          <button id="s-month" aria-pressed="true">依本月排</button><button id="s-today" aria-pressed="false">依最後一盤排</button>
+        </div>
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th class="rk">#</th><th>交易員</th><th class="num" id="h-month"></th><th class="num" id="h-today"></th>
+        <th class="hide-s">本月累計走勢</th><th class="num hide-s">本月筆數</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="sub" style="margin:12px 0 0">「加碼」「停權」是照淘汰賽規則、用前三個月排名決定的本月身分：前 5 名加碼成 2 份，後 5 名停權（仍照算、只是不計入組合）。★ 是依作者自己的盤中習慣寫成的四條規則。</p>
+  </section>
+
+  <section class="panel">
+    <h2>每天 30 人合計</h2>
+    <p class="sub">每一根是當天日盤 30 個人淨點數的總和。滑鼠移上去看當天最好和最差的人。</p>
+    <div id="daily"></div>
+  </section>
+
+  <details class="panel">
+    <summary>這些數字怎麼來的、可信度如何</summary>
+    <p>規則、成本、出場方式和歷史回測那 30 人完全相同，只做日盤，收盤前全部平倉。</p>
+    <p id="t-check"></p>
+    <p>這是一次性補算的結果，不會自己更新；一個月的輸贏不能當成策略有效的證據。</p>
+    <p>這是用固定規則做的回測與模擬，不是實際交易的績效，也不是投資建議。</p>
+  </details>
+</main>
+<div id="tip"></div>
+<script>
+var D = {"month_label": "12 月", "last_label": "12-29", "lede": "算到 12-29 日盤收盤，本月 20 個日盤。這一頁是一次性補算的結果，不會自己更新。", "cards": [{"k": "本月 30 人合計", "v": "+12,198 點", "s": "15 人賺、13 人賠"}, {"k": "照淘汰賽規則的組合", "v": "+22,192 點", "s": "前 5 名 2 份、後 5 名停權"}, {"k": "12-29 這一盤 30 人合計", "v": "+899 點", "s": "11 人賺、11 人賠、8 人沒出手"}, {"k": "大台 12-29 日盤", "v": "39,062", "s": "比前一天日盤收盤 +1,082 點（+2.8%），開 38,660、高 39,279、低 38,301"}], "rows": [{"id": "01", "name": "01 開盤區間突破", "group": "突破", "status": "", "habit": false, "month": 2751.9, "today": 226.9, "month_n": 20, "cum": [0.0, 119.8, 796.7, 1360.5, 2421.3, 2475.3, 2393.2, 2203.2, 2419.1, 3029.1, 3402.1, 3565.2, 1885.3, 2118.2, 2494.2, 2614.1, 1700.0, 2799.0, 2847.9, 2524.9, 2751.9]}, {"id": "02", "name": "02 區間突破+均價線", "group": "突破", "status": "", "habit": false, "month": 2380.9, "today": -128.1, "month_n": 20, "cum": [0.0, 179.8, 856.7, 1420.5, 1137.3, 1191.3, 1024.2, 774.2, 827.1, 1437.1, 1810.1, 1973.2, 1840.3, 1651.2, 2027.2, 2147.1, 1915.0, 3014.0, 2817.9, 2508.9, 2380.9]}, {"id": "03", "name": "03 短區間突破", "group": "突破", "status": "加碼", "habit": false, "month": 997.9, "today": -375.6, "month_n": 40, "cum": [0.0, 231.4, -123.1, 81.4, 283.6, 1294.4, 877.5, 461.3, 584.9, 1309.3, 933.3, 607.0, 737.5, 404.8, 1012.8, 997.3, 700.2, 1618.5, 1294.6, 1373.5, 997.9]}, {"id": "04", "name": "04 昨日高低突破", "group": "突破", "status": "", "habit": false, "month": 439.1, "today": -26.9, "month_n": 20, "cum": [0.0, 635.3, 619.8, 619.8, 1098.6, 910.5, 1082.9, 809.0, 708.9, 550.2, 523.9, 785.4, 766.0, 746.0, 616.9, 450.6, 542.9, 585.6, 585.6, 466.0, 439.1]}, {"id": "05", "name": "05 通道突破", "group": "突破", "status": "", "habit": false, "month": 1905.8, "today": 196.9, "month_n": 36, "cum": [0.0, 41.7, -583.8, 24.0, 632.7, 1896.6, 1099.4, 532.3, -215.8, 450.2, 366.2, 1051.2, 2068.4, 2877.4, 1982.3, 2120.2, 2446.0, 3518.0, 3660.9, 1708.9, 1905.8]}, {"id": "06", "name": "06 壓縮突破", "group": "突破", "status": "", "habit": false, "month": -1792.2, "today": -50.1, "month_n": 17, "cum": [0.0, 0.0, -561.3, 50.5, 102.2, 408.1, -41.0, -41.0, -728.1, -728.1, -728.1, -728.1, -619.0, -692.0, -692.0, -692.0, -784.1, -752.1, -1013.2, -1742.2, -1792.2]}, {"id": "07", "name": "07 15分均線交叉", "group": "順勢", "status": "加碼", "habit": false, "month": 349.2, "today": 351.0, "month_n": 26, "cum": [0.0, 315.9, -1174.5, -1510.8, -2129.2, -793.3, -1239.3, -1335.4, -1205.5, -321.5, 38.5, 597.5, -281.3, 443.6, -342.4, 130.5, -833.6, 521.3, 154.3, -1.7, 349.2]}, {"id": "08", "name": "08 5分均線交叉", "group": "順勢", "status": "", "habit": false, "month": 1856.0, "today": 181.8, "month_n": 62, "cum": [0.0, 329.4, -192.4, 556.3, 1085.6, 2349.5, 1509.1, 757.9, -845.4, -405.4, -1498.3, -813.3, 34.9, 843.9, 69.7, 289.6, 557.4, 2104.3, 2216.3, 1674.2, 1856.0]}, {"id": "09", "name": "09 三週期順勢回檔", "group": "順勢", "status": "加碼", "habit": false, "month": 2552.5, "today": 143.7, "month_n": 57, "cum": [0.0, 783.3, 415.3, 455.5, 734.6, 1988.0, 1510.0, 1305.3, 733.3, 1434.1, 1479.1, 1918.2, 2077.5, 2599.1, 2180.1, 2669.3, 2179.6, 3049.7, 2874.7, 2408.8, 2552.5]}, {"id": "10", "name": "10 兩週期順勢回檔", "group": "順勢", "status": "", "habit": false, "month": 258.7, "today": -169.1, "month_n": 161, "cum": [0.0, 1150.5, 1434.0, 2138.0, 2360.9, 2640.2, 1970.9, 1277.0, 397.7, 822.4, 75.3, 389.5, 1238.5, 1480.2, 928.4, 641.6, 709.5, 1530.5, 1104.1, 427.7, 258.7]}, {"id": "11", "name": "11 均價線回踩", "group": "順勢", "status": "", "habit": false, "month": 5036.4, "today": 415.0, "month_n": 27, "cum": [0.0, -464.8, -464.8, -464.8, 1025.0, 1659.0, 1780.1, 1174.7, 1635.6, 1957.6, 1796.7, 2356.8, 2136.1, 2668.1, 3066.0, 2900.2, 3343.7, 4701.7, 4791.8, 4621.4, 5036.4]}, {"id": "12", "name": "12 趨勢強度", "group": "順勢", "status": "", "habit": false, "month": 393.9, "today": 0.0, "month_n": 5, "cum": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -354.1, -295.0, -295.0, 106.0, 106.0, 494.0, 494.0, 494.0, 393.9, 393.9, 393.9, 393.9, 393.9]}, {"id": "13", "name": "13 均線排列", "group": "順勢", "status": "", "habit": false, "month": 2156.6, "today": 417.9, "month_n": 57, "cum": [0.0, 809.9, 238.0, 444.6, 963.1, 2035.9, 1227.6, 1097.4, 171.1, 870.2, -16.8, 518.2, 848.4, 1598.3, 1018.2, 1073.0, 1647.0, 2980.9, 2817.8, 1738.7, 2156.6]}, {"id": "14", "name": "14 尾盤動能", "group": "動能", "status": "", "habit": false, "month": -166.1, "today": -119.1, "month_n": 20, "cum": [0.0, -97.2, -186.3, -350.5, -733.6, -589.7, -644.8, -613.8, -634.9, -650.8, -669.8, -562.8, -553.7, -477.8, -301.8, -246.9, -245.0, -175.0, -14.0, -47.0, -166.1]}, {"id": "15", "name": "15 開盤衝刺", "group": "動能", "status": "", "habit": false, "month": -398.3, "today": 0.0, "month_n": 12, "cum": [0.0, 0.0, -65.9, -65.9, -181.1, -181.1, -134.7, -212.2, -290.3, -290.3, -474.6, -410.8, -410.8, -463.7, -463.7, -345.5, -243.7, -191.0, -191.0, -398.3, -398.3]}, {"id": "16", "name": "16 急拉追價", "group": "動能", "status": "加碼", "habit": false, "month": -261.0, "today": 1.8, "month_n": 44, "cum": [0.0, -168.6, -409.2, -240.7, -240.7, -320.7, -466.3, -630.1, -375.2, -421.1, -472.1, -556.3, -333.1, -333.1, -424.2, -333.5, -260.7, -267.7, -262.8, -262.8, -261.0]}, {"id": "17", "name": "17 跳空順勢", "group": "動能", "status": "", "habit": false, "month": -629.6, "today": 0.0, "month_n": 9, "cum": [0.0, 0.0, -74.2, -74.2, -226.4, -398.5, -398.5, -398.5, -398.5, -398.5, -398.5, 286.5, 140.6, 140.6, -24.5, -250.5, -250.5, -250.5, -380.6, -629.6, -629.6]}, {"id": "18", "name": "18 爆量長棒", "group": "動能", "status": "停權", "habit": false, "month": -558.3, "today": -299.7, "month_n": 17, "cum": [0.0, 0.0, -142.1, -142.1, -142.1, -244.4, -244.4, -513.2, -409.0, 6.2, 6.2, -119.8, -119.8, 92.3, 140.6, -35.6, 30.0, 30.0, 30.0, -258.6, -558.3]}, {"id": "19", "name": "19 拉高放空", "group": "逆勢", "status": "", "habit": true, "month": 2026.6, "today": 276.9, "month_n": 19, "cum": [0.0, 53.8, -142.3, -68.5, -194.7, -201.8, -143.9, -112.9, -15.0, 24.0, 152.0, 152.0, 572.1, 747.0, 925.0, 1363.9, 1463.8, 1761.7, 1645.7, 1749.7, 2026.6]}, {"id": "20", "name": "20 殺低搶反彈", "group": "逆勢", "status": "", "habit": true, "month": -774.5, "today": 360.0, "month_n": 51, "cum": [0.0, 186.9, 33.1, 33.1, -322.9, -838.0, -505.1, -530.2, -1076.3, -1322.2, -1344.2, -1002.0, -1011.7, -1156.7, -974.0, -980.1, -1169.3, -1674.4, -1674.4, -1134.4, -774.5]}, {"id": "21", "name": "21 創高放空", "group": "逆勢", "status": "", "habit": true, "month": 2123.0, "today": 183.6, "month_n": 53, "cum": [0.0, -483.2, -206.4, -840.6, -377.8, 488.1, 1056.9, 1087.8, 1087.8, 1126.8, 1175.8, 1466.8, 1372.2, 1497.0, 1497.0, 1668.7, 1723.6, 1961.6, 1835.5, 1939.5, 2123.0]}, {"id": "22", "name": "22 均價線乖離", "group": "逆勢", "status": "停權", "habit": false, "month": -740.8, "today": 0.0, "month_n": 21, "cum": [0.0, 0.0, 0.0, -245.0, -470.5, -470.5, -470.5, -326.6, -459.9, -459.9, -730.8, -506.8, -968.4, -968.4, -968.4, -725.5, -593.7, -896.6, -740.8, -740.8, -740.8]}, {"id": "23", "name": "23 布林逆勢", "group": "逆勢", "status": "停權", "habit": false, "month": -2486.8, "today": -49.3, "month_n": 44, "cum": [0.0, -516.3, -559.7, -1181.5, -1952.4, -2537.9, -2635.5, -2537.9, -1859.0, -2060.3, -2250.5, -2333.9, -3269.0, -3348.7, -2624.8, -2624.8, -2763.7, -3506.0, -3447.4, -2437.5, -2486.8]}, {"id": "24", "name": "24 超買超賣", "group": "逆勢", "status": "停權", "habit": false, "month": -1394.6, "today": -51.1, "month_n": 16, "cum": [0.0, 0.0, 0.0, 122.8, 122.8, -928.3, -866.3, -866.3, -591.4, -877.4, -1061.4, -939.3, -1380.2, -1681.2, -1338.3, -888.4, -1213.5, -1343.5, -1343.5, -1343.5, -1394.6]}, {"id": "25", "name": "25 跳空回補", "group": "逆勢", "status": "加碼", "habit": false, "month": -638.9, "today": -485.0, "month_n": 16, "cum": [0.0, 0.0, 754.8, 754.8, 1132.6, 661.5, 661.5, 468.5, 940.4, 259.4, 704.4, 365.4, -15.5, -427.5, 409.4, 39.3, -124.8, -124.8, -672.8, -153.8, -638.9]}, {"id": "26", "name": "26 假突破反手", "group": "逆勢", "status": "", "habit": false, "month": -1467.8, "today": -103.1, "month_n": 34, "cum": [0.0, 0.0, -134.2, -134.2, -248.4, -321.4, -621.6, -364.1, -430.2, -430.2, -430.2, -974.0, -808.9, -1156.1, -1522.2, -1777.5, -1551.1, -1648.1, -1754.3, -1364.8, -1467.8]}, {"id": "27", "name": "27 大乖離掛單", "group": "逆勢", "status": "停權", "habit": true, "month": -1813.2, "today": 0.0, "month_n": 16, "cum": [0.0, 0.0, -623.2, -623.2, -1893.5, -2831.4, -2178.4, -2040.7, -2356.4, -2865.0, -3027.0, -3427.7, -1839.7, -1022.8, -1374.9, -685.2, -1053.1, -2202.9, -2202.9, -1813.2, -1813.2]}, {"id": "28", "name": "28 拋物線放空", "group": "拋物線", "status": "", "habit": false, "month": 0.0, "today": 0.0, "month_n": 0, "cum": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, {"id": "29", "name": "29 急殺搶多", "group": "拋物線", "status": "", "habit": false, "month": 91.9, "today": 0.0, "month_n": 1, "cum": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 91.9, 91.9, 91.9, 91.9, 91.9]}, {"id": "30", "name": "30 爆量竭盡", "group": "拋物線", "status": "", "habit": false, "month": 0.0, "today": 0.0, "month_n": 0, "cum": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}], "daily": [{"date": "2026-12-01", "total": 3107.5, "pos": 12, "neg": 5, "best": "10 兩週期順勢回檔", "best_v": 1150.5, "worst": "23 布林逆勢", "worst_v": -516.3}, {"date": "2026-12-02", "total": -3602.7, "pos": 5, "neg": 18, "best": "25 跳空回補", "best_v": 754.8, "worst": "07 15分均線交叉", "worst_v": -1490.3}, {"date": "2026-12-03", "total": 2615.0, "pos": 12, "neg": 5, "best": "08 5分均線交叉", "best_v": 748.7, "worst": "21 創高放空", "worst_v": -634.2}, {"date": "2026-12-04", "total": 1867.1, "pos": 12, "neg": 11, "best": "11 均價線回踩", "best_v": 1489.8, "worst": "27 大乖離掛單", "worst_v": -1270.4}, {"date": "2026-12-07", "total": 5354.2, "pos": 13, "neg": 11, "best": "07 15分均線交叉", "best_v": 1335.9, "worst": "24 超買超賣", "worst_v": -1051.1}, {"date": "2026-12-08", "total": -3738.3, "pos": 8, "neg": 14, "best": "27 大乖離掛單", "best_v": 653.0, "worst": "08 5分均線交叉", "worst_v": -840.4}, {"date": "2026-12-09", "total": -4177.2, "pos": 7, "neg": 16, "best": "26 假突破反手", "best_v": 257.5, "worst": "08 5分均線交叉", "worst_v": -751.2}, {"date": "2026-12-10", "total": -4164.8, "pos": 11, "neg": 14, "best": "23 布林逆勢", "best_v": 678.9, "worst": "08 5分均線交叉", "worst_v": -1603.4}, {"date": "2026-12-11", "total": 4489.8, "pos": 14, "neg": 8, "best": "07 15分均線交叉", "best_v": 884.0, "worst": "25 跳空回補", "worst_v": -681.0}, {"date": "2026-12-14", "total": -2684.4, "pos": 7, "neg": 15, "best": "25 跳空回補", "best_v": 445.0, "worst": "08 5分均線交叉", "worst_v": -1092.9}, {"date": "2026-12-15", "total": 4698.1, "pos": 18, "neg": 7, "best": "05 通道突破", "best_v": 685.0, "worst": "26 假突破反手", "worst_v": -543.8}, {"date": "2026-12-16", "total": 448.1, "pos": 12, "neg": 12, "best": "27 大乖離掛單", "best_v": 1588.0, "worst": "01 開盤區間突破", "worst_v": -1679.9}, {"date": "2026-12-17", "total": 4461.3, "pos": 14, "neg": 10, "best": "27 大乖離掛單", "best_v": 816.9, "worst": "25 跳空回補", "worst_v": -412.0}, {"date": "2026-12-18", "total": -863.3, "pos": 11, "neg": 11, "best": "25 跳空回補", "best_v": 836.9, "worst": "05 通道突破", "worst_v": -895.1}, {"date": "2026-12-21", "total": 2203.5, "pos": 15, "neg": 9, "best": "27 大乖離掛單", "best_v": 689.7, "worst": "25 跳空回補", "worst_v": -370.1}, {"date": "2026-12-22", "total": -1656.2, "pos": 15, "neg": 12, "best": "13 均線排列", "best_v": 573.9, "worst": "07 15分均線交叉", "worst_v": -964.1}, {"date": "2026-12-23", "total": 9272.1, "pos": 16, "neg": 7, "best": "08 5分均線交叉", "best_v": 1546.9, "worst": "27 大乖離掛單", "worst_v": -1149.8}, {"date": "2026-12-24", "total": -2164.5, "pos": 8, "neg": 12, "best": "14 尾盤動能", "best_v": 161.0, "worst": "25 跳空回補", "worst_v": -548.0}, {"date": "2026-12-28", "total": -4165.5, "pos": 8, "neg": 15, "best": "23 布林逆勢", "best_v": 1010.0, "worst": "05 通道突破", "worst_v": -1952.1}, {"date": "2026-12-29", "total": 898.5, "pos": 11, "neg": 11, "best": "13 均線排列", "best_v": 417.9, "worst": "25 跳空回補", "worst_v": -485.0}], "check_text": "歷史資料庫停在 2026-11-27，之後的 1 分 K 是用監控程式錄下的成交重組的。拿 2026-11-27 那一盤對照，約 11% 的 K 棒開盤或收盤價和原資料不同（最大差 15 點），所以個別交易的進出價可能有出入，這一頁的數字是近似值。"};
+(function(){
+  function fmt(x, d){ var s = Math.abs(x).toLocaleString("en-US", {maximumFractionDigits:d||0, minimumFractionDigits:d||0}); return (x > 0 ? "+" : x < 0 ? "−" : "") + s; }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  var tip = document.getElementById("tip");
+  function showTip(ev, html){ tip.innerHTML = html; tip.style.display = "block";
+    var x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = Math.min(ev.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+    tip.style.left = x + "px"; tip.style.top = y + "px"; }
+  function hideTip(){ tip.style.display = "none"; }
+
+  document.getElementById("t-month").textContent = D.month_label;
+  document.getElementById("t-lede").textContent = D.lede;
+  document.getElementById("h-month").textContent = D.month_label + "淨點";
+  document.getElementById("h-today").textContent = D.last_label + " 淨點";
+  document.getElementById("t-check").textContent = D.check_text;
+
+  var cards = document.getElementById("cards");
+  D.cards.forEach(function(c){ var b = el("div", "card"); b.appendChild(el("div", "k", c.k)); b.appendChild(el("div", "v", c.v)); b.appendChild(el("div", "s", c.s)); cards.appendChild(b); });
+
+  // ---- 排名表 ----
+  var maxM = Math.max.apply(null, D.rows.map(function(r){ return Math.abs(r.month); })) || 1;
+  var maxT = Math.max.apply(null, D.rows.map(function(r){ return Math.abs(r.today); })) || 1;
+  function barCell(v, mx){
+    var td = el("td", "num"), c = el("div", "cell"); c.appendChild(el("span", "val" + (v === 0 ? " muted" : ""), v === 0 ? "0" : fmt(v)));
+    var t = el("span", "track"); if (v !== 0){ var i = el("i", v > 0 ? "g" : "l"); i.style.width = Math.max(1, Math.abs(v) / mx * 50) + "%"; t.appendChild(i); }
+    c.appendChild(t); td.appendChild(c); return td;
+  }
+  function spark(cum){
+    var W = 120, H = 26, p = 3, lo = Math.min(0, Math.min.apply(null, cum)), hi = Math.max(0, Math.max.apply(null, cum)), sp = (hi - lo) || 1;
+    var X = function(i){ return p + i * (W - 2 * p) / Math.max(1, cum.length - 1); }, Y = function(v){ return H - p - (v - lo) / sp * (H - 2 * p); };
+    var d = cum.map(function(v, i){ return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1); }).join(" ");
+    var last = cum[cum.length - 1], col = last >= 0 ? "var(--gain)" : "var(--loss)";
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px;height:' + H + 'px" role="img" aria-label="本月累計走勢">' +
+      '<line x1="0" x2="' + W + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="var(--axis)" stroke-width="1"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  var key = "month";
+  function draw(){
+    var tb = document.getElementById("rows"); tb.textContent = "";
+    var rs = D.rows.slice().sort(function(a, b){ return (b[key] - a[key]) || (a.id < b.id ? -1 : 1); });
+    rs.forEach(function(r, n){
+      var tr = el("tr"); tr.appendChild(el("td", "rk", String(n + 1)));
+      var nm = el("td", "nm"); nm.appendChild(document.createTextNode((r.habit ? "★ " : "") + r.name)); nm.appendChild(el("span", "tag", r.group));
+      if (r.status) nm.appendChild(el("span", "st", (r.status === "加碼" ? "▲ " : "⏸ ") + r.status));
+      tr.appendChild(nm); tr.appendChild(barCell(r.month, maxM)); tr.appendChild(barCell(r.today, maxT));
+      var sp = el("td", "hide-s"); sp.innerHTML = spark(r.cum); tr.appendChild(sp);
+      tr.appendChild(el("td", "num hide-s muted", String(r.month_n)));
+      tb.appendChild(tr);
+    });
+  }
+  function setKey(k){ key = k; document.getElementById("s-month").setAttribute("aria-pressed", k === "month"); document.getElementById("s-today").setAttribute("aria-pressed", k === "today"); draw(); }
+  document.getElementById("s-month").addEventListener("click", function(){ setKey("month"); });
+  document.getElementById("s-today").addEventListener("click", function(){ setKey("today"); });
+  draw();
+
+  // ---- 每天合計 ----
+  function daily(){
+    var host = document.getElementById("daily"), W = Math.max(320, host.clientWidth), H = 280, m = {l: 58, r: 12, t: 22, b: 30};
+    var v = D.daily.map(function(d){ return d.total; }), hi = Math.max(0, Math.max.apply(null, v)), lo = Math.min(0, Math.min.apply(null, v));
+    var step = [500, 1000, 2000, 2500, 5000, 10000].filter(function(s){ return (hi - lo) / s <= 7; })[0] || 20000;
+    hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
+    var Y = function(x){ return m.t + (hi - x) / (hi - lo) * (H - m.t - m.b); }, bw = (W - m.l - m.r) / v.length, w = Math.max(4, Math.min(34, bw - 2));
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="每天 30 人淨點數合計">';
+    for (var g = lo; g <= hi; g += step) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="' + (g === 0 ? "var(--axis)" : "var(--grid)") + '" stroke-width="1"/>' +
+      '<text x="' + (m.l - 8) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + (g === 0 ? "0" : fmt(g)) + '</text>';
+    var iMax = v.indexOf(Math.max.apply(null, v)), iMin = v.indexOf(Math.min.apply(null, v)), every = bw < 34 ? 2 : 1;
+    D.daily.forEach(function(d, i){
+      var x = m.l + i * bw + (bw - w) / 2, y0 = Y(0), y1 = Y(d.total), r = Math.min(4, w / 2, Math.abs(y1 - y0)), up = d.total >= 0, p;
+      if (up) p = "M" + x + " " + y0 + "V" + (y1 + r) + "Q" + x + " " + y1 + " " + (x + r) + " " + y1 + "H" + (x + w - r) + "Q" + (x + w) + " " + y1 + " " + (x + w) + " " + (y1 + r) + "V" + y0 + "Z";
+      else p = "M" + x + " " + y0 + "V" + (y1 - r) + "Q" + x + " " + y1 + " " + (x + r) + " " + y1 + "H" + (x + w - r) + "Q" + (x + w) + " " + y1 + " " + (x + w) + " " + (y1 - r) + "V" + y0 + "Z";
+      s += '<path d="' + p + '" fill="' + (up ? "var(--gain)" : "var(--loss)") + '"/>';
+      if (i === iMax || i === iMin) s += '<text class="lab" text-anchor="middle" x="' + (x + w / 2) + '" y="' + (up ? y1 - 6 : y1 + 15) + '">' + fmt(d.total) + '</text>';
+      if (i % every === 0) s += '<text text-anchor="middle" x="' + (x + w / 2) + '" y="' + (H - 10) + '">' + d.date.slice(5) + '</text>';
+      s += '<rect data-i="' + i + '" x="' + (m.l + i * bw) + '" y="' + m.t + '" width="' + bw + '" height="' + (H - m.t - m.b) + '" fill="transparent"/>';
+    });
+    host.innerHTML = s + "</svg>";
+    host.querySelectorAll("rect[data-i]").forEach(function(rc){
+      rc.addEventListener("mousemove", function(ev){ var d = D.daily[+rc.getAttribute("data-i")];
+        showTip(ev, "<b>" + d.date + "</b><br>30 人合計 <b>" + fmt(d.total) + "</b> 點<br>賺錢 " + d.pos + " 人、賠錢 " + d.neg + " 人<br>最好：" + d.best + " <b>" + fmt(d.best_v) + "</b><br>最差：" + d.worst + " <b>" + fmt(d.worst_v) + "</b>"); });
+      rc.addEventListener("mouseleave", hideTip);
+    });
+  }
+  daily();
+  var lastW = window.innerWidth;
+  window.addEventListener("resize", function(){ if (window.innerWidth !== lastW){ lastW = window.innerWidth; daily(); } });
+})();
+</script>
+</body>
+</html>
